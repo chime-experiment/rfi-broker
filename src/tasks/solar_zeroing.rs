@@ -116,6 +116,8 @@ pub async fn solar_event_task(
     metrics: Arc<Metrics>,
     config: Option<Arc<AppConfig>>,
 ) -> eyre::Result<()> {
+    // Record the current zeroing state as `unknown`
+    metrics.rfi_zeroing.set_unknown();
     // If either `config` is None, or either of the required config entries
     // is None, this task is enter a permanent pending state.
     let Some((telescope, zeroing)) = config

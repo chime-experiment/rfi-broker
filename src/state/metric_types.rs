@@ -67,6 +67,12 @@ impl RFIZeroingTracker {
         self.second_stage.set(i64::from(value));
     }
 
+    /// Set that this is in an unknown state.
+    pub fn set_unknown(&self) {
+        self.first_stage.set(-1);
+        self.second_stage.set(-1);
+    }
+
     /// Get the value of the first stage status
     pub fn first(&self) -> bool {
         self.first_stage.get() != 0

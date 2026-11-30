@@ -19,8 +19,8 @@ mod tasks;
 #[global_allocator]
 static GLOBAL: mimalloc::MiMalloc = mimalloc::MiMalloc;
 
-const DEFAULT_NUM_RECEIVERS: usize = 1;
-const DEFAULT_NUM_THREADS: usize = 6;
+const DEFAULT_NUM_RECEIVERS: usize = 2;
+const DEFAULT_NUM_THREADS: usize = 10;
 
 /// Command-line parser
 #[derive(Parser)]

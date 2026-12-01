@@ -29,6 +29,7 @@ pub struct Buffers {
     /// Ringbuffers holding associated datasets from the
     /// packet body. Implements `Default`.
     pub frac_flagged: OnceLock<Buffer<packet_types::FracFlaggedType, BUFFER_CAPACITY>>,
+    pub frac_frames_dropped: OnceLock<Buffer<packet_types::FracFlaggedType, BUFFER_CAPACITY>>,
     pub sktilde_avg: OnceLock<Buffer<packet_types::SkType, BUFFER_CAPACITY>>,
     pub skbar_avg: OnceLock<Buffer<packet_types::SkType, BUFFER_CAPACITY>>,
 }
@@ -67,6 +68,15 @@ impl Buffers {
             })
             .push_vec(body.frac_flagged, id, &indices, axis)?;
 
+        self.frac_frames_dropped
+            .get_or_init(|| {
+                Buffer::<packet_types::FracFlaggedType, BUFFER_CAPACITY>::new(
+                    vec![header.num_total_freq as usize],
+                    id_stride,
+                )
+            })
+            .push_vec(body.frac_frames_dropped, id, &indices, axis)?;
+
         self.sktilde_avg
             .get_or_init(|| {
                 Buffer::<packet_types::SkType, BUFFER_CAPACITY>::new(
@@ -102,6 +112,9 @@ impl Buffers {
         if let Some(buf) = self.frac_flagged.get() {
             nflushed += buf.flush();
         }
+        if let Some(buf) = self.frac_frames_dropped.get() {
+            nflushed += buf.flush();
+        }
         if let Some(buf) = self.sktilde_avg.get() {
             nflushed += buf.flush();
         }
@@ -133,6 +146,7 @@ mod tests {
         // There should now be some data in the various buffers
         assert!(state.metadata.get().is_some());
         assert!(state.frac_flagged.get().is_some());
+        assert!(state.frac_frames_dropped.get().is_some());
         assert!(state.sktilde_avg.get().is_some());
         assert!(state.skbar_avg.get().is_some());
 
@@ -155,6 +169,11 @@ mod tests {
             .get()
             .ok_or("error getting `frac_flagged`")?;
 
+        let frac_frames_dropped = state
+            .frac_frames_dropped
+            .get()
+            .ok_or("error getting `frac_frames_dropped`")?;
+
         let sktilde_avg = state
             .sktilde_avg
             .get()
@@ -164,6 +183,7 @@ mod tests {
 
         // Check that each buffer has the correct shape
         assert_eq!(*frac_flagged.shape(), [4]);
+        assert_eq!(*frac_frames_dropped.shape(), [4]);
         assert_eq!(*sktilde_avg.shape(), [4]);
         assert_eq!(*skbar_avg.shape(), [4, 10]);
 
@@ -188,6 +208,10 @@ mod tests {
             .frac_flagged
             .get()
             .ok_or("error getting `frac_flagged`")?;
+        let frac_frames_dropped = state
+            .frac_frames_dropped
+            .get()
+            .ok_or("error getting `frac_flagged`")?;
         let sktilde_avg = state
             .sktilde_avg
             .get()
@@ -198,6 +222,10 @@ mod tests {
         assert!(
             frac_flagged.last_frame().is_some(),
             "`frac_flagged` frame was not pushed"
+        );
+        assert!(
+            frac_frames_dropped.last_frame().is_some(),
+            "`frac_frames_dropped` frame was not pushed"
         );
         assert!(
             sktilde_avg.last_frame().is_some(),

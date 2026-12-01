@@ -12,7 +12,7 @@ use eyre::{WrapErr, bail};
 
 /// The protocol version to accept. Packets with any other version number
 /// are discarded.
-const EXPECTED_VERSION: u16 = 2;
+const EXPECTED_VERSION: u16 = 3;
 
 /// Packet body type specification.
 ///
@@ -81,6 +81,9 @@ pub struct Body {
     /// Fraction of flagged samples per frequency
     #[br(count = hdr.num_local_freq)]
     pub frac_flagged: Vec<packet_types::FracFlaggedType>,
+    /// Fraction of dropped frames per frequency
+    #[br(count = hdr.num_local_freq)]
+    pub frac_frames_dropped: Vec<packet_types::FracFlaggedType>,
     /// Average SK per frequency
     #[br(count = hdr.num_local_freq)]
     pub sktilde_avg: Vec<packet_types::SkType>,
@@ -148,7 +151,7 @@ pub mod tests {
 
         for i in 0..npackets {
             let header = Header {
-                version: 2_u16,
+                version: 3_u16,
                 payload_length: 0_u32, // placeholder
                 num_elements: 10_u32,
                 samples_per_data_set: 32_u32,
@@ -161,6 +164,7 @@ pub mod tests {
             let body = Body {
                 freq_ids: (i * nfreq_per_packet..(i + 1) * nfreq_per_packet).collect(),
                 frac_flagged: vec![0.2; nfreq_per_packet as usize],
+                frac_frames_dropped: vec![0.1; nfreq_per_packet as usize],
                 sktilde_avg: vec![1.3; nfreq_per_packet as usize],
                 skbar_avg: vec![packet_types::SkType::default(); 10 * nfreq_per_packet as usize],
             };

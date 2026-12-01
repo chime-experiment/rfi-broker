@@ -38,6 +38,8 @@ pub struct Metrics {
     pub bad_input_likelihood: LazyGaugeFamily<f64, AtomicU64>,
     /// Family of gauges storing fraction of flagged samples
     pub frac_flagged: LazyGaugeFamily<f32, AtomicU32>,
+    /// Family of gauges storing fraction of dropped frames,
+    pub frac_frames_dropped: LazyGaugeFamily<f32, AtomicU32>,
     /// Family of gauges storing average SK
     pub sktilde_avg: LazyGaugeFamily<f32, AtomicU32>,
 }
@@ -49,6 +51,7 @@ impl Default for Metrics {
         let rfi_zeroing = RFIZeroingTracker::default();
         let bad_input_likelihood = LazyGaugeFamily::<f64, AtomicU64>::new("feed_index");
         let frac_flagged = LazyGaugeFamily::<f32, AtomicU32>::new("freq_id");
+        let frac_frames_dropped = LazyGaugeFamily::<f32, AtomicU32>::new("freq_id");
         let sktilde_avg = LazyGaugeFamily::<f32, AtomicU32>::new("freq_id");
         let mut registry = Registry::default();
 
@@ -89,6 +92,11 @@ impl Default for Metrics {
             frac_flagged.values.clone(),
         );
         registry.register(
+            "rfibroker_frac_frames_dropped",
+            "Fraction of frames dropped due to RFI for each frequency",
+            frac_frames_dropped.values.clone(),
+        );
+        registry.register(
             "rfibroker_sktilde_avg",
             "Average SK per frame for each frequency",
             sktilde_avg.values.clone(),
@@ -100,6 +108,7 @@ impl Default for Metrics {
             rfi_zeroing,
             bad_input_likelihood,
             frac_flagged,
+            frac_frames_dropped,
             sktilde_avg,
         }
     }

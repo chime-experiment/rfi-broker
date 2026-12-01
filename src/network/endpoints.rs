@@ -116,6 +116,17 @@ pub async fn metrics(
             .map_err(handler_err)?;
     }
 
+    if let Some(frac_frames_dropped) = state.buffers.frac_frames_dropped.get()
+        && let Some(frame) = frac_frames_dropped.last_frame()
+        && let Some(arr) = frame.array.as_slice()
+    {
+        state
+            .metrics
+            .frac_frames_dropped
+            .update_from_slice(arr, Some(&frame.mask))
+            .map_err(handler_err)?;
+    }
+
     let mut body = String::new();
     encode(&mut body, state.metrics.registry())
         .map(|()| Ok::<_, (StatusCode, String)>((StatusCode::OK, body)))
@@ -180,6 +191,17 @@ pub async fn last_frame(State(state): State<AppState>) -> Result<String, (Status
         writeln!(out, "  frame_shape : {:?}", frac_flagged.shape()).map_err(handler_err)?;
 
         if let Some(frame) = frac_flagged.last_frame() {
+            writeln!(out, "{:#?}", frame.array).map_err(handler_err)?;
+            writeln!(out, "{:?}", frame.mask).map_err(handler_err)?;
+        }
+        writeln!(out).map_err(handler_err)?; // blank line
+    }
+
+    if let Some(frac_frames_dropped) = state.buffers.frac_frames_dropped.get() {
+        writeln!(out, "-- frac_frames_dropped --").map_err(handler_err)?;
+        writeln!(out, "  frame_shape : {:?}", frac_frames_dropped.shape()).map_err(handler_err)?;
+
+        if let Some(frame) = frac_frames_dropped.last_frame() {
             writeln!(out, "{:#?}", frame.array).map_err(handler_err)?;
             writeln!(out, "{:?}", frame.mask).map_err(handler_err)?;
         }

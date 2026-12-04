@@ -61,7 +61,9 @@ where
             vals.clear();
             vals.extend(row.iter().map(|v| v.as_()));
 
-            // median and stddev of this row
+            // median and stddev of this row. computes 1/sigma as a
+            // multiplicative coefficient used by `accumulate_ln_p` to
+            // avoid divisions in the accumulation
             let mu: f64 = median_scratch(&vals, &mut scratch);
 
             let std_coeff: f64 = {

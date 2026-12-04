@@ -12,7 +12,7 @@ config = "0.15.22"
 eyre = "0.6.12"
 mimalloc = "0.1.50"
 ndarray = { version = "0.17.2", features = ["serde"] }
-ndarray-npy = { version = "0.10.0", optional = true }
+ndarray-npy = { version = "0.10.0" }
 num-traits = "0.2.19"
 parking_lot = "0.12.5"
 prometheus-client = "0.24.1"
@@ -35,7 +35,6 @@ ndarray = { version = "0.17.2", features = ["approx"] }
 approx = "0.5"
 statrs = "0.19.1"
 criterion = "0.8.2"
-rfi-broker = { path = ".", features = ["bench-internals"] }
 
 [profile.release]
 opt-level = 3
@@ -47,14 +46,9 @@ inherits = "release"
 lto = "thin"
 debug-assertions = true
 
-[features]
-bench-internals = []
-debug-tools = ["dep:ndarray-npy"]
-
 [[bench]]
 name = "stats"
 harness = false
-required-features = ["bench-internals"]
 
 [lints.clippy]
 # Enable all pedantic warnings

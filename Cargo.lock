@@ -1743,7 +1743,6 @@ dependencies = [
  "parking_lot",
  "prometheus-client",
  "reqwest",
- "rfi-broker",
  "rustls-graviola",
  "serde",
  "serde_json",

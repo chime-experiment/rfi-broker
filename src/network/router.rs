@@ -2,7 +2,6 @@
 
 #[cfg(debug_assertions)]
 use axum::middleware::{self, Next};
-#[cfg(feature = "debug-tools")]
 use axum::routing::post;
 use axum::{Router, routing::get};
 
@@ -49,13 +48,9 @@ pub fn make_router(state: AppState) -> Router {
             "/rfi_bad_input_mask",
             get(endpoints::dump_bad_input_likelihood),
         )
-        .route("/", get(endpoints::human_metrics));
-
-    #[cfg(debug_assertions)]
-    let router = router.route("/last-frame", get(endpoints::last_frame));
-
-    #[cfg(feature = "debug-tools")]
-    let router = router.route("/write-buffers", post(endpoints::write_buffers));
+        .route("/", get(endpoints::human_metrics))
+        .route("/last-frame", get(endpoints::last_frame))
+        .route("/write-buffers", post(endpoints::write_buffers));
 
     let router = router.with_state(state);
 

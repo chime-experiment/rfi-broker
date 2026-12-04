@@ -117,14 +117,6 @@ fn erfc_v_internal(z: f64x4) -> (f64x4, f64x4) {
     (t, p)
 }
 
-/// erfc(z) for z >= 0; fractional error ~1.2e-7 (Numerical Recipes form)
-#[inline]
-fn erfc_v(z: f64x4) -> f64x4 {
-    let (t, p) = erfc_v_internal(z);
-
-    t * (p - z * z).exp()
-}
-
 /// ln of ``erfc_z``
 #[inline]
 fn ln_erfc_v(z: f64x4) -> f64x4 {
@@ -132,6 +124,14 @@ fn ln_erfc_v(z: f64x4) -> f64x4 {
     let r = t.ln() + z.mul_add(-z, p);
 
     r.max(f64x4::splat(LN_P_FLOOR))
+}
+
+/// erfc(z) for z >= 0; fractional error ~1.2e-7 (Numerical Recipes form)
+#[inline]
+fn erfc_v(z: f64x4) -> f64x4 {
+    let (t, p) = erfc_v_internal(z);
+
+    t * (p - z * z).exp()
 }
 
 #[inline]
@@ -200,7 +200,7 @@ mod tests {
         );
     }
 
-    // ---------- erfc kernels (keep the pair you kept) ----------
+    // ---------- erfc kernels ----------
 
     #[test]
     fn erfc_v_matches_reference() {

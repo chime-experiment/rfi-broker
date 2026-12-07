@@ -49,7 +49,7 @@ impl Default for Metrics {
         // Initialize members
         let packet_loss = SampleLossTracker::default();
         let rfi_zeroing = RFIZeroingTracker::default();
-        let bad_input_likelihood = LazyGaugeFamily::<f64, AtomicU64>::new("feed_index");
+        let bad_input_likelihood = LazyGaugeFamily::<f64, AtomicU64>::new("chan_id");
         let frac_flagged = LazyGaugeFamily::<f32, AtomicU32>::new("freq_id");
         let frac_frames_dropped = LazyGaugeFamily::<f32, AtomicU32>::new("freq_id");
         let sktilde_avg = LazyGaugeFamily::<f32, AtomicU32>::new("freq_id");

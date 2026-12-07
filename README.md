@@ -100,7 +100,7 @@ in order to smooth over short-duration broad-spectrum contamination.
 
 ## Prometheus
 The following metrics are exported to [Prometheus](https://prometheus.io/) via the `/metrics` endpoint:
-- `rfibroker_bad_input_likelihood`: input likelihood defined above. Labels: `[feed_index]`
+- `rfibroker_bad_input_likelihood`: input likelihood defined above. Labels: `[chan_id]`
 - `rfibroker_frac_flagged`: fraction of flagged samples per frequency. Labels: `[freq_id]`
 - `rfibroker_sktilde_avg`: feed-averaged spectral kurtosis accumulated over the integration period. Labels: `[freq_id]`
 - `rfibroker_rfi_zeroing_first_stage_enabled`: whether or not first-stage zeroing should currently be set

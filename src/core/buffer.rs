@@ -168,7 +168,7 @@ pub struct Buffer<T, const N: usize> {
     /// The number of frame `id`s which this slot can hold.
     /// Relevant when the difference between `id`s > 1
     slot_width: usize,
-    first_id: OnceLock<usize>,
+    first_id: Mutex<Option<usize>>,
     /// Holds the most recent frame for quick access
     last_frame: OnceLock<RwLock<SharedFrame<T>>>,
     /// broadcast sender for new frame events
@@ -193,7 +193,7 @@ where
             frame_shape,
             slots,
             slot_width,
-            first_id: OnceLock::<usize>::new(),
+            first_id: Mutex::new(None),
             last_frame: OnceLock::<RwLock<SharedFrame<T>>>::default(),
             tx,
             send_lock: Mutex::new(()),
@@ -258,6 +258,7 @@ where
 
     /// Push all partial frames to subscribers.
     pub fn flush(&self) -> usize {
+        *self.first_id.lock() = None;
         let mut num_sent: usize = 0;
 
         let mut frames: Vec<Frame<T>> = self
@@ -312,15 +313,19 @@ where
         // without wrapping. It maps the position of this frame to
         // an index in an infinite buffer for easier housekeeping.
         let (sequential_index, first_key) = {
-            let first_key = self.first_id.get_or_init(|| {
-                tracing::info!(
-                    first_sequence_id = ?key,
-                    "received first sample with sequence ID {key}"
-                );
-                key as usize
-            });
+            let first_key = {
+                let mut first = self.first_id.lock();
+                *first.get_or_insert_with(|| {
+                    tracing::info!(
+                        first_sequence_id = ?key,
+                        "received first sample with sequence ID {key}"
+                    );
+                    key as usize
+                })
+            };
+
             let offset = (key as usize)
-                .checked_sub(*first_key)
+                .checked_sub(first_key)
                 .ok_or_else(|| eyre!("sequence ID {key} precedes the first ID {first_key}"))?;
 
             ((offset / self.slot_width), first_key)
